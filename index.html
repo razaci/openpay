@@ -1,0 +1,60 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Pay Atlas • Salary comparison</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1240px;padding:3vw;background:#f3f6f5;color:#163336;font:16px/1.5 system-ui}header{display:flex;align-items:center;justify-content:space-between}header b{font-size:21px}small,summary{color:#51696a}section{background:#103e40;color:white;padding:28px;border-radius:20px;margin:20px 0}h1{margin:0 0 20px;font-size:clamp(24px,4vw,38px);letter-spacing:-1px}form,#stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:15px}label,#stats{font-size:14px;color:#cae5df}input,select,button{background:white;border:1px solid #ccd9d7;padding:11px;border-radius:9px;font:inherit;color:#14393b;max-width:100%}form input,form select{width:100%;margin-top:5px;font-size:16px}#stats{border-top:1px solid #477073;padding-top:18px;margin-top:24px}strong{display:block;color:#a2f3ce;font-size:22px}button,summary{cursor:pointer}button:hover{background:#daf6ea}nav{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:20px 0}nav b{margin-right:auto}article{overflow:auto;max-height:65vh;border-radius:14px;background:white}table{border-collapse:collapse;width:100%;text-align:right;font-variant-numeric:tabular-nums;font-size:14px}td,th{padding:15px 12px;border-bottom:1px solid #e5edeb;white-space:nowrap}th{background:#e1ebe8;position:sticky;top:0;font-size:13px}td:first-child,th:first-child{text-align:left;font-weight:650}tr.home{background:#d9f9eb}tr:hover{background:#edf9f5}td:last-child{color:#006952;font-weight:bold}details,p{font-size:14px}a{color:#006553}summary{font-weight:bold}#note{color:#875118}
+</style>
+<header><b>◎ Pay Atlas</b><small>38 countries · 2025 estimates</small></header>
+<section><h1>What would you take home abroad?</h1>
+<form onsubmit="return false"><label>Home country<select id=base></select></label><label>Salary <span id=unit></span><input type=number min=0 step=any id=pay value=5000></label><label>Salary type<select id=kind><option>Net · after deductions</option><option>Gross · before deductions</option></select></label><label>Input period<select id=period><option value=12>Monthly</option><option value=1>Annual</option></select></label></form>
+<div id=stats aria-live=polite></div></section>
+<p>Each row starts with the same estimated gross pay converted to local currency. <b>Buying power</b> shows what the local net pay would feel like at home. Assumes a single employee without children.</p>
+<details><summary>How estimates work and where the data comes from</summary>
+<p>Based on OECD (2026), <a href="https://www.oecd.org/en/publications/taxing-wages-2026_3a5169ef-en/full-report/effective-tax-rates-on-labour-income-in-2025_b7bb1854.html">Taxing Wages, tables 3.2, 3.4 and 3.10</a> and <a href="https://www.oecd.org/en/publications/taxing-wages-2026_3a5169ef-en/full-report/methodology-and-limitations_f25b8cbc.html">Annex A, tables A.6–7</a>. Adapted calculations use 2025 average wages, rounded annual exchange rates and purchasing power parities derived from local and purchasing-power wages. New Zealand’s wage is approximated using its rounded purchasing power parity. Rates are fixed offline.</p>
+<p>We interpolate effective rates between 67%, 100% and 167% of average earnings. Outside this range we hold the nearest rate constant, which can substantially distort results. Net input is reversed numerically to estimate gross. Total deductions include income tax and employee social contributions modeled by OECD. Other mandatory payments, benefits, retirement savings, insurance, individual deductions, city prices and regional tax differences may change actual pay. This is a comparison tool, not a payroll quote.</p></details>
+<nav><b id=count></b><input id=query placeholder="Find a country" aria-label="Find a country"><select id=sort aria-label="Sort results"><option>Home, France, Finland first</option><option>Highest buying power</option><option>Highest net at exchange rate</option><option>Lowest deductions</option><option>Country A–Z</option></select><select id=view aria-label="Results period"><option value=12>Monthly results</option><option value=1>Annual results</option></select><button id=save>Export CSV</button></nav>
+<p id=note></p>
+<article><table><thead><tr><th>Country</th><th>Gross · local</th><th>Income tax</th><th>Total deductions</th><th>Net · local</th><th id=fx></th><th id=power></th></tr></thead><tbody id=rows></tbody></table></article>
+<p>† Outside the OECD wage range. The nearest available rate is used. All figures are estimates. Your salary stays on this device.</p>
+<script>
+const countries=[["Australia","AUD",1.6,108674,78815,19.3,23.5,28.7,19.3,23.5,28.7],["Austria","EUR",0.9,63054,86370,26.9,32.5,37.1,9,14.6,21.7],["Belgium","EUR",0.9,62348,87530,31.5,39.5,47.4,17.8,25.6,33.6],["Canada","CAD",1.4,92401,81745,22.1,25.6,31.1,13.9,18.8,27.1],["Chile","CLP",951.3,14201852,30501,7,7.1,8.4,0,0.1,1.4],["Colombia","COP",4053.1,31542293,20534,0,0,0,0,0,0],["Costa Rica","CRC",503.5,10340494,33482,9.8,9.8,12.7,0,0,2.8],["Czechia","CZK",21.9,584744,45133,18.7,21.3,23.4,7.1,9.7,11.8],["Denmark","DKK",6.6,537071,88454,32.5,35.3,41.6,32.5,35.3,41.6],["Estonia","EUR",0.9,25603,43448,15.7,23.2,23.2,14.1,21.6,21.6],["Finland","EUR",0.9,55462,73499,22.6,30.7,38.8,13.1,21.2,29.2],["France","EUR",0.9,45964,67273,23.7,28,33.8,12.4,16.7,22.8],["Germany","EUR",0.9,66700,93985,34.1,38.7,42.3,12.6,17.2,26.6],["Greece","EUR",0.9,26563,50974,21.1,26.1,33,7.8,12.7,19.6],["Hungary","HUF",353.1,8455487,45967,33.5,33.5,33.5,15,15,15],["Iceland","ISK",128.4,12433527,83563,22.6,27.2,32.5,22.4,27.1,32.4],["Ireland","EUR",0.9,60258,80970,16.1,25.1,35.4,12,21,31.3],["Israel","ILS",3.5,209735,59178,14.9,21.4,31.1,7.8,12.7,20.9],["Italy","EUR",0.9,36594,60503,19.1,28.6,39.9,9.6,19.1,30.3],["Japan","JPY",149.7,5703038,59729,20.6,22.6,27,5.9,7.9,14],["South Korea","KRW",1422.4,56749797,67594,13.3,16.5,20.9,3.9,7.1,12.4],["Latvia","EUR",0.9,21321,42975,22.4,26,28.9,11.9,15.5,18.4],["Lithuania","EUR",0.9,28474,56643,33.5,38.7,39.5,14,19.2,20],["Luxembourg","EUR",0.9,77844,93203,23.1,32,39.1,10.8,19.7,26.7],["Mexico","MXN",19.2,219608,21239,9.6,13.2,17.1,8.3,11.8,15.6],["Netherlands","EUR",0.9,69028,92905,18.3,27.9,37.2,8,17.8,28.9],["New Zealand","NZD",1.7,84801,56534,15.1,20.8,25.7,15.1,20.8,25.7],["Norway","NOK",10.4,801695,87722,23.5,28.1,35.1,15.8,20.4,27.4],["Poland","PLN",3.8,105738,53558,22.6,24.4,29.3,4.8,6.6,11.4],["Portugal","EUR",0.9,24254,45882,20.9,24.9,32.2,9.9,13.9,21.2],["Slovak Republic","EUR",0.9,19590,38118,21.5,24.3,26.9,8.1,10.9,13.5],["Slovenia","EUR",0.9,30135,53697,33,36.2,39.7,8.2,12.1,16.2],["Spain","EUR",0.9,32678,57517,18.9,23.5,29.7,12.4,17.1,23.2],["Sweden","SEK",9.8,557053,66356,19.6,22.6,32.7,12.6,15.6,27.8],["Switzerland","CHF",0.8,100715,106532,15,18.1,22.9,8.6,11.7,16.6],["Türkiye","TRY",39.5,833120,54702,24.6,29.3,33.1,9.6,14.3,18.1],["United Kingdom","GBP",0.8,55983,82329,18.6,23.1,30.7,13.3,17.6,26.6],["United States","USD",1,73520,73520,21.4,24.3,29.2,13.8,16.7,21.5]]
+
+const [base,pay,kind,period,unit,stats,query,sort,view,save,count,note,fx,power,rows]='base pay kind period unit stats query sort view save count note fx power rows'.split(' ').map(id=>document.getElementById(id))
+base.innerHTML=countries.map(([n,c],i)=>'<option value="'+i+'">'+n+' ('+c+')</option>').join('')
+base.value=37
+function calc(c,g){
+ let r=g/c[3],j=r<1?0:1,t=Math.max(0,Math.min(1,j?(r-1)/.67:(r-.67)/.33)),rate=k=>c[k+j]*(1-t)+c[k+j+1]*t
+ return {g,net:g*(1-rate(5)/100),tax:rate(8),total:rate(5),outside:r<.669999||r>1.670001}
+}
+function reverse(c,n){
+ let l=n,h=n*4
+ for(let i=0;i<60;i++){let m=(l+h)/2;if(calc(c,m).net<n)l=m;else h=m}
+ return h
+}
+let csv
+function render(){
+ const home=countries[base.value],code=home[1],n=pay.valueAsNumber*period.value,v=+view.value,fmt=x=>Math.round(x).toLocaleString('en-US'),pct=x=>x.toFixed(1)+'%'
+ unit.textContent='('+code+')'
+ fx.textContent='Net · '+code
+ power.textContent='Buying power · '+code
+ save.disabled=!(n>0&&n<1e16)
+ if(save.disabled){stats.textContent='Enter a positive salary below 10 quadrillion annually.';rows.innerHTML=count.textContent=note.textContent='';return}
+ let gross=kind.selectedIndex?n:reverse(home,n),h=calc(home,gross)
+ stats.innerHTML=[['Annual gross',fmt(gross)+' '+code],['Annual net',fmt(h.net)+' '+code],['Monthly net',fmt(h.net/12)+' '+code],['Total deductions',pct(h.total)]].map(([l,x])=>'<div>'+l+'<strong>'+x+'</strong></div>').join('')
+ note.textContent=h.outside?'Your home salary is outside the benchmark range. All comparisons may be less reliable.':''
+ let list=countries.map((c,i)=>{
+ let a=calc(c,gross*c[2]/home[2])
+ return {...a,name:c[0],cur:c[1],same:c===home,rank:c===home?0:i===11?1:i===10?2:i===37?3:4,converted:a.net*home[2]/c[2],buy:a.net*c[4]/c[3]*home[3]/home[4]}
+ }).filter(a=>(a.name+' '+a.cur).toLowerCase().includes(query.value.trim().toLowerCase()))
+ list.sort((a,b)=>[a.rank-b.rank,b.buy-a.buy,b.converted-a.converted,a.total-b.total,a.name.localeCompare(b.name)][sort.selectedIndex])
+ count.textContent=list.length+' countries'
+ csv=[['Country','Period','Currency','Gross','Income tax %','Total deductions %','Net',fx.textContent,power.textContent,'Outside range']]
+ rows.innerHTML=list.map(a=>{
+ csv.push([a.name,v===12?'Monthly':'Annual',a.cur,Math.round(a.g/v),a.tax.toFixed(2),a.total.toFixed(2),Math.round(a.net/v),Math.round(a.converted/v),Math.round(a.buy/v),a.outside])
+ return '<tr class="'+(a.same?'home':'')+'">'+[a.name+(a.outside?' †':''),fmt(a.g/v)+' '+a.cur,pct(a.tax),pct(a.total),fmt(a.net/v)+' '+a.cur,fmt(a.converted/v),fmt(a.buy/v)].map(x=>'<td>'+x+'</td>').join('')+'</tr>'
+ }).join('')||'<tr><td colspan=7>No matching countries</td></tr>'
+ document.querySelector('article').scrollTop=0
+}
+document.addEventListener('input',render)
+save.onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv.map(r=>r.join(',')).join('\r\n')],{type:'text/csv'}));a.download='Pay-Atlas-2025.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+render()
+</script></html>
+
